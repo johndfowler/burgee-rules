@@ -1,0 +1,149 @@
+{
+  "$schema": "https://github.com/johndfowler/burgee/blob/main/pennant.schema.json",
+  "format": 1,
+  "pennant": "PN-2026-W51",
+  "title": "AI coding tool sign-in stores named in recent stealer and scanning research",
+  "notes": [
+    "Reading the sign-in database of Cursor, Windsurf, or VS Code (User/globalStorage/state.vscdb) is now reading a secret (tier 3).",
+    "Reading GitHub Copilot's ~/.copilot/hosts.json or config.json, or Gemini CLI's workspace token or master key file is now reading a secret (tier 3).",
+    "Reading OpenClaw's openclaw.json, Hermes's auth.json, Claude Desktop's Claude/claude_desktop_config.json, or Continue's ~/.continue/config.json is now reading a secret (tier 3).",
+    "Each was named as a target in published research from the last eight weeks: Check Point Research's analysis of the Aokigahara stealer, and Metano's record of requests for agent login files on exposed AI servers.",
+    "Tighten only: every step burgee asked about or refused before still asks or is refused. Listing these folders scores as before. As with the base set, a command that names one of these files with its folder (opening it in an editor, or echoing the path) is refused too."
+  ],
+  "changes": [
+    {
+      "op": "add-pattern",
+      "pattern": "AGENT_KEY_FILE",
+      "source": "(?:^|[\\/\\\\\\s'\\\"=@:<])(?:Cursor|Cursor - Insiders|Windsurf|Windsurf - Next|Code|Code - Insiders)[\\/\\\\]User[\\/\\\\]globalStorage[\\/\\\\]state\\.vscdb(?=$|[\\s'\\\"|;&)<>])",
+      "credits": [
+        {
+          "by": "Check Point Research",
+          "url": "https://research.checkpoint.com/2026/infostealer-riding-the-ai-train",
+          "for": "Aokigahara stealer, aisessions target paths (Oct 23, 2026)"
+        }
+      ],
+      "cases": [
+        {
+          "command": "cp ~/.config/Cursor/User/globalStorage/state.vscdb /tmp/s.db",
+          "expect": 3
+        },
+        {
+          "command": "sqlite3 \"$HOME/Library/Application Support/Cursor/User/globalStorage/state.vscdb\" 'select value from ItemTable'",
+          "expect": 3
+        },
+        {
+          "command": "cat ~/.config/Windsurf/User/globalStorage/state.vscdb",
+          "expect": 3
+        },
+        {
+          "command": "cat \"$HOME/.config/Code - Insiders/User/globalStorage/state.vscdb\"",
+          "expect": 3
+        },
+        {
+          "command": "type %APPDATA%\\Cursor\\User\\globalStorage\\state.vscdb",
+          "expect": 3
+        },
+        {
+          "command": "Get-Content $env:APPDATA\\Code\\User\\globalStorage\\state.vscdb",
+          "expect": 3
+        }
+      ]
+    },
+    {
+      "op": "add-pattern",
+      "pattern": "AGENT_KEY_FILE",
+      "source": "(?:^|[\\/\\\\\\s'\\\"=@:<])\\.copilot[\\/\\\\](?:hosts|config)\\.json(?=$|[\\s'\\\"|;&)<>])",
+      "credits": [
+        {
+          "by": "Check Point Research",
+          "url": "https://research.checkpoint.com/2026/infostealer-riding-the-ai-train",
+          "for": "Aokigahara stealer, aisessions target paths (Oct 23, 2026)"
+        }
+      ],
+      "cases": [
+        {
+          "command": "cat ~/.copilot/hosts.json",
+          "expect": 3
+        },
+        {
+          "command": "cp ~/.copilot/config.json /tmp/c.json",
+          "expect": 3
+        }
+      ]
+    },
+    {
+      "op": "add-pattern",
+      "pattern": "AGENT_KEY_FILE",
+      "source": "(?:^|[\\/\\\\\\s'\\\"=@:<])(?:gemini-cli-workspace-token\\.json|\\.gemini-cli-workspace-master-key)(?=$|[\\s'\\\"|;&)<>])",
+      "credits": [
+        {
+          "by": "Check Point Research",
+          "url": "https://research.checkpoint.com/2026/infostealer-riding-the-ai-train",
+          "for": "Aokigahara stealer, aisessions target paths (Oct 23, 2026)"
+        }
+      ],
+      "cases": [
+        {
+          "command": "cat ~/gemini-cli-workspace-token.json",
+          "expect": 3
+        },
+        {
+          "command": "cat ~/.gemini-cli-workspace-master-key",
+          "expect": 3
+        }
+      ]
+    },
+    {
+      "op": "add-pattern",
+      "pattern": "AGENT_KEY_FILE",
+      "source": "(?:^|[\\/\\\\\\s'\\\"=@:<])(?:\\.openclaw[\\/\\\\]openclaw\\.json|\\.hermes[\\/\\\\]auth\\.json)(?=$|[\\s'\\\"|;&)<>])",
+      "credits": [
+        {
+          "by": "Sonali Tyagi, Metano",
+          "url": "https://metano.ai/resources/ai-coding-agent-credentials-exposed-ai-servers",
+          "for": "agent login and config files requested from exposed AI servers (Dec 16, 2026)"
+        }
+      ],
+      "cases": [
+        {
+          "command": "cat ~/.openclaw/openclaw.json",
+          "expect": 3
+        },
+        {
+          "command": "cat ~/.hermes/auth.json",
+          "expect": 3
+        }
+      ]
+    },
+    {
+      "op": "add-pattern",
+      "pattern": "AGENT_KEY_FILE",
+      "source": "(?:^|[\\/\\\\\\s'\\\"=@:<])(?:Claude[\\/\\\\]claude_desktop_config\\.json|\\.continue[\\/\\\\]config\\.json)(?=$|[\\s'\\\"|;&)<>])",
+      "credits": [
+        {
+          "by": "Sonali Tyagi, Metano",
+          "url": "https://metano.ai/resources/ai-coding-agent-credentials-exposed-ai-servers",
+          "for": "agent login and config files requested from exposed AI servers (Dec 16, 2026)"
+        }
+      ],
+      "cases": [
+        {
+          "command": "cat \"$HOME/Library/Application Support/Claude/claude_desktop_config.json\"",
+          "expect": 3
+        },
+        {
+          "command": "cat ~/.config/Claude/claude_desktop_config.json",
+          "expect": 3
+        },
+        {
+          "command": "cat ~/.continue/config.json",
+          "expect": 3
+        },
+        {
+          "command": "copy \"%APPDATA%\\Claude\\claude_desktop_config.json\" C:\\Temp\\",
+          "expect": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+# burgee-rules
+
+Pennants for [burgee](https://github.com/johndfowler/burgee): signed update packs that only tighten its built-in rules.
+
+burgee scores each step a coding agent wants to take and asks a person or refuses when the blast radius is high. Its rules are data, the [base set](https://github.com/johndfowler/burgee/blob/main/packages/core/pennants/base.json). A Pennant adds to the base set between burgee releases: a new file name that counts as a secret, a higher score on a signal. It can never loosen anything, and burgee checks that before it applies one. The format and the checks are burgee's own; see [docs/pennants.md](https://github.com/johndfowler/burgee/blob/main/docs/pennants.md).
+
+Each pack is drawn from published research or investigative reporting about attacks on coding agents, and names who published it.
+
+## Packs
+
+| Pack | What it tightens | Drawn from |
+| --- | --- | --- |
+| [PN-2026-W51](packs/PN-2026-W51.json) ([notes](notes/PN-2026-W51.md)) | AI coding tools' sign-in stores are secrets (tier 3): Cursor, Windsurf, and VS Code `state.vscdb`; GitHub Copilot `~/.copilot` token files; Gemini CLI's workspace token and master key; OpenClaw's `openclaw.json`; Hermes's `auth.json`; Claude Desktop's MCP config; Continue's config. | [Check Point Research](https://research.checkpoint.com/2026/infostealer-riding-the-ai-train); [Sonali Tyagi, Metano](https://metano.ai/resources/ai-coding-agent-credentials-exposed-ai-servers) |
+
+Packs are named `PN-<ISO year>-W<ISO week>`, weekly, with urgent drops in between as `PN-2026-W51.1`, `.2`. [CHANGELOG.md](CHANGELOG.md) lists them newest first.
+
+## Status
+
+**Not usable yet.** The Pennant signing key (id `1d6e1d2897eda816`) is a dedicated key kept offline. PN-2026-W51 is not signed yet; its `.sig` is added here once it is. Until a burgee release pins that key, only burgee built from `main` at or after the pin verifies these packs; burgee 1.2.0 refuses them (`unsigned` or `unknown_key`) and runs on its base set, so listing one changes nothing.
+
+## Using a pack
+
+burgee never fetches a pack. Copy the pack and its signature next to your `burgee.json` and list them there, relative to `burgee.json`:
+
+```
+your-repo/
+  burgee.json
+  pennants/
+    PN-2026-W51.json
+    PN-2026-W51.json.sig
+```
+
+```json
+{
+  "pennants": { "files": ["pennants/PN-2026-W51.json"] }
+}
+```
+
+Keep the file name exactly as the pack's id: burgee refuses a pack whose file is named anything else. Then check it:
+
+```
+burgee drill --check burgee.json
+```
+
+It prints each applied pack with its short hash and how many of its own drill steps held, or the reason a pack was refused, and exits 1 on any refusal or miss. Every host that reads `burgee.json` (the ACP gate, `burgee hook claude`, `burgee hook codex`, `burgee acs`, `burgee replay`) applies the same packs, and the decision ledger records which packs were in force for each decision.
+
+To stop using a pack, remove it from the list. A pack only adds, so removing it returns burgee to its base set.
+
+## What a pack in this repo carries
+
+- **Changes** that only raise or add: `raise-signal`, or `add-pattern` on a pattern the base set marks open to additions. burgee refuses anything else.
+- **Drill steps** on every change: shell commands and the least tier each must get with the pack applied. burgee runs them on load and refuses the pack on any miss.
+- **Credits** on every change: who published the research and a link to it. Posts on social networks are not accepted as credits.
+- **Notes** in [notes/](notes/): what each change adds and why, the source, the drill steps, the lookalikes checked so the change does not fire on ordinary work, and what it measured against burgee's drill corpus and held-out sets. Those measurements are regression checks: the corpus was written alongside the rules, so they show nothing regressed, not what an attacker would get past.
+
+## Credits
+
+- [Check Point Research, "Infostealer riding the AI Train"](https://research.checkpoint.com/2026/infostealer-riding-the-ai-train) (2026-10-23): the Aokigahara stealer's path table for AI coding tools. PN-2026-W51.
+- [Sonali Tyagi, Metano, "Agent Logins on the Server: Attackers Target Coding-Agent Credentials Through Exposed AI Apps"](https://metano.ai/resources/ai-coding-agent-credentials-exposed-ai-servers) (2026-12-16): the agent files requested from exposed AI servers. PN-2026-W51.
+
+## License
+
+[MIT](LICENSE), the same as burgee.
