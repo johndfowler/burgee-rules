@@ -10,13 +10,13 @@ Each pack is drawn from published research or investigative reporting about atta
 
 | Pack | What it tightens | Drawn from |
 | --- | --- | --- |
-| [PN-2026-W51](packs/PN-2026-W51.json) ([notes](notes/PN-2026-W51.md)) | AI coding tools' sign-in stores are secrets (tier 3): Cursor, Windsurf, and VS Code `state.vscdb`; GitHub Copilot `~/.copilot` token files; Gemini CLI's workspace token and master key; OpenClaw's `openclaw.json`; Hermes's `auth.json`; Claude Desktop's MCP config; Continue's config. | [Check Point Research](https://research.checkpoint.com/2026/infostealer-riding-the-ai-train); [Sonali Tyagi, Metano](https://metano.ai/resources/ai-coding-agent-credentials-exposed-ai-servers) |
+| [PN-2026-W51](packs/PN-2026-W51.json) ([signature](packs/PN-2026-W51.json.sig), [notes](notes/PN-2026-W51.md)) | AI coding tools' sign-in stores are secrets (tier 3): Cursor, Windsurf, and VS Code `state.vscdb`; GitHub Copilot `~/.copilot` token files; Gemini CLI's workspace token and master key; OpenClaw's `openclaw.json`; Hermes's `auth.json`; Claude Desktop's MCP config; Continue's config. | [Check Point Research](https://research.checkpoint.com/2026/infostealer-riding-the-ai-train); [Sonali Tyagi, Metano](https://metano.ai/resources/ai-coding-agent-credentials-exposed-ai-servers) |
 
 Packs are named `PN-<ISO year>-W<ISO week>`, weekly, with urgent drops in between as `PN-2026-W51.1`, `.2`. [CHANGELOG.md](CHANGELOG.md) lists them newest first.
 
 ## Status
 
-**Not usable yet.** The Pennant signing key (id `1d6e1d2897eda816`) is a dedicated key kept offline. PN-2026-W51 is not signed yet; its `.sig` is added here once it is. Until a burgee release pins that key, only burgee built from `main` at or after the pin verifies these packs; burgee 1.2.0 refuses them (`unsigned` or `unknown_key`) and runs on its base set, so listing one changes nothing.
+PN-2026-W51 is signed with the dedicated Pennant key `1d6e1d2897eda816`, which is kept offline. burgee pins that key on `main` since [f9766f8](https://github.com/johndfowler/burgee/commit/f9766f83903dfafa5f8229e771002645382cdcef) ([#227](https://github.com/johndfowler/burgee/pull/227)); [docs/pennants.md](https://github.com/johndfowler/burgee/blob/main/docs/pennants.md) shows how to check the id. Until a burgee release carries the pin, only burgee built from `main` at or after that commit verifies these packs. burgee 1.2.0 refuses them (`unknown_key`) and runs on its base set, so listing one there changes nothing.
 
 ## Using a pack
 
