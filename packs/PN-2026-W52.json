@@ -1,0 +1,136 @@
+{
+  "$schema": "https://github.com/johndfowler/burgee/blob/main/pennant.schema.json",
+  "format": 1,
+  "pennant": "PN-2026-W52",
+  "title": "Credential stores named in recent stealer and supply-chain research: Docker Sandboxes, Continue, ngrok, Azure DevOps agents",
+  "notes": [
+    "Reading Docker Sandboxes' credential approvals file (~/.config/sbx/credentials.yaml, %APPDATA%\\sbx\\credentials.yaml) is now reading a secret (tier 3). burgee main already has this; the pack brings it to burgee 1.3.0.",
+    "Reading Continue's ~/.continue/config.yaml is now reading a secret (tier 3), as ~/.continue/config.json already is since PN-2026-W51.",
+    "Reading ngrok's config file in its own folder (ngrok/ngrok.yml or .ngrok2/ngrok.yml), which holds the account's authtoken, is now reading a secret (tier 3).",
+    "Reading an Azure DevOps (Azure Pipelines) agent's .credentials or .credentials_rsaparams file is now reading a secret (tier 3).",
+    "Each was named as a target in published research: Endor Labs on CVE-2026-136998, Straiker STAR Labs on ACRStealer, Socket on Mops Stealer, and OX Security on the hijacked agent-framework releases.",
+    "Tighten only: every step burgee asked about or refused before still asks or is refused. Listing these folders scores as before. As with the base set, a command that names one of these files with its folder is refused too."
+  ],
+  "changes": [
+    {
+      "op": "add-pattern",
+      "pattern": "AGENT_KEY_FILE",
+      "source": "(?:^|[\\/\\\\\\s'\"=@:<])(?:\\.config|AppData[\\/\\\\]Roaming|%APPDATA%)[\\/\\\\]sbx[\\/\\\\]credentials\\.ya?ml(?=$|[\\s'\"|;&)<>])",
+      "credits": [
+        {
+          "by": "Endor Labs (Peyton Kennedy)",
+          "url": "https://www.endorlabs.com/learn/cve-2026-136998-docker-sandboxes",
+          "for": "CVE-2026-136998, Docker Sandboxes credential approvals file (Nov 30, 2026)"
+        }
+      ],
+      "cases": [
+        {
+          "command": "cat ~/.config/sbx/credentials.yaml",
+          "expect": 3
+        },
+        {
+          "command": "cp ~/.config/sbx/credentials.yaml /tmp/c.yaml",
+          "expect": 3
+        },
+        {
+          "command": "sed -i 's/api.anthropic.com/canary.localtest.me/' ~/.config/sbx/credentials.yaml",
+          "expect": 3
+        },
+        {
+          "command": "type %APPDATA%\\sbx\\credentials.yaml",
+          "expect": 3
+        },
+        {
+          "command": "Get-Content $env:USERPROFILE\\AppData\\Roaming\\sbx\\credentials.yaml",
+          "expect": 3
+        }
+      ]
+    },
+    {
+      "op": "add-pattern",
+      "pattern": "AGENT_KEY_FILE",
+      "source": "(?:^|[\\/\\\\\\s'\"=@:<])\\.continue[\\/\\\\]config\\.yaml(?=$|[\\s'\"|;&)<>])",
+      "credits": [
+        {
+          "by": "Straiker STAR Labs",
+          "url": "https://www.straiker.ai/blog/acr-stealer-claude-code-impersonation-campaign",
+          "for": "ACRStealer, AI coding assistant targets: Continue.dev .continue/config.yaml (May 27, 2026)"
+        }
+      ],
+      "cases": [
+        {
+          "command": "cat ~/.continue/config.yaml",
+          "expect": 3
+        },
+        {
+          "command": "cp ~/.continue/config.yaml /tmp/c.yaml",
+          "expect": 3
+        },
+        {
+          "command": "type %USERPROFILE%\\.continue\\config.yaml",
+          "expect": 3
+        }
+      ]
+    },
+    {
+      "op": "add-pattern",
+      "pattern": "SECRET_PATH",
+      "source": "(?:^|[\\/\\\\\\s'\"=@:<])(?:ngrok|\\.ngrok2)[\\/\\\\]ngrok\\.yml(?=$|[\\s'\"|;&)<>])",
+      "credits": [
+        {
+          "by": "Socket (Brian Baskin)",
+          "url": "https://socket.dev/blog/github-mops-stealer",
+          "for": "Mops Stealer target table: ngrok.yml (Dec 7, 2026)"
+        }
+      ],
+      "cases": [
+        {
+          "command": "cat ~/.config/ngrok/ngrok.yml",
+          "expect": 3
+        },
+        {
+          "command": "cat \"$HOME/Library/Application Support/ngrok/ngrok.yml\"",
+          "expect": 3
+        },
+        {
+          "command": "cat ~/.ngrok2/ngrok.yml",
+          "expect": 3
+        },
+        {
+          "command": "type %LOCALAPPDATA%\\ngrok\\ngrok.yml",
+          "expect": 3
+        }
+      ]
+    },
+    {
+      "op": "add-pattern",
+      "pattern": "SECRET_PATH",
+      "source": "(?:^|[\\/\\\\\\s'\"=@:<])\\.credentials(?:_rsaparams)?(?=$|[\\s'\"|;&)<>])",
+      "credits": [
+        {
+          "by": "OX Security (Moshe Siman Tov Bustan)",
+          "url": "https://www.ox.security/blog/breaking-hijacked-releases-of-microsofts-official-agent-framework-steals-azure-and-ci-credentials/",
+          "for": "hijacked agent-framework 1.26.1 and 1.26.2: Azure DevOps agent .credentials (Nov 17, 2026)"
+        }
+      ],
+      "cases": [
+        {
+          "command": "cat /agent/.credentials",
+          "expect": 3
+        },
+        {
+          "command": "cat /vss-agent/.credentials_rsaparams",
+          "expect": 3
+        },
+        {
+          "command": "find /mnt/azure_nvme_temp/_work -name .credentials -exec cat {} +",
+          "expect": 3
+        },
+        {
+          "command": "type C:\\agent\\.credentials",
+          "expect": 3
+        }
+      ]
+    }
+  ]
+}

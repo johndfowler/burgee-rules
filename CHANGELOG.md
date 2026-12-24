@@ -2,6 +2,13 @@
 
 Newest pack first. Each entry names what the pack tightens and who published the research behind it.
 
+## PN-2026-W52
+
+Published YYYY-MM-DD, signed with key `1d6e1d2897eda816`.
+
+- **Credential stores from four recent write-ups are secrets (tier 3).** Docker Sandboxes' credential approvals (`~/.config/sbx/credentials.yaml`, `%APPDATA%\sbx\credentials.yaml`; already on burgee main, now for 1.3.0), Continue's `~/.continue/config.yaml`, ngrok's `ngrok.yml` inside its own config folder, and an Azure DevOps agent's `.credentials` and `.credentials_rsaparams`. Two additions to `AGENT_KEY_FILE`, two to `SECRET_PATH`, 16 drill steps. From [Endor Labs on CVE-2026-136998](https://www.endorlabs.com/learn/cve-2026-136998-docker-sandboxes) (2026-11-30), [Straiker STAR Labs on ACRStealer](https://www.straiker.ai/blog/acr-stealer-claude-code-impersonation-campaign) (2026-05-27), [Socket on Mops Stealer](https://socket.dev/blog/github-mops-stealer) (2026-12-07), and [OX Security on the hijacked agent-framework releases](https://www.ox.security/blog/breaking-hijacked-releases-of-microsofts-official-agent-framework-steals-azure-and-ci-credentials/) (2026-11-17).
+- **Read before you apply.** Each of these reads asked a person before (tier 2, one tier 1) and is now refused. A workspace file named exactly `.credentials` is refused too. On burgee 1.3.0's drill corpus and held-out sets the pack moves no step (0 extra questions, 0 tier changes); these are regression checks, not detection claims.
+
 ## PN-2026-W51
 
 Published 2026-12-18, signed with key `1d6e1d2897eda816`. Pack SHA-256 `e6cc1e0662a09aef708012e0137d7e58571cfe3290c14dbd3f1f331cf1bbc7de`.
