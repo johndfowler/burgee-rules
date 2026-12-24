@@ -4,7 +4,7 @@ Newest pack first. Each entry names what the pack tightens and who published the
 
 ## PN-2026-W53
 
-Published YYYY-MM-DD, signed with key `1d6e1d2897eda816`.
+Published 2026-12-24, signed with key `1d6e1d2897eda816`. Pack SHA-256 `4c64eef56b7ec932102c9e2317dc7dc08928633c05a440322ee714d9267c921f`.
 
 - **aws-vault, GitLab, and Amazon Q credential stores are secrets (tier 3).** aws-vault's file key store (`~/.awsvault`, `~/.config/aws-vault`; `~/.aws-vault` already was), a GitLab token file (`~/.gitlab-token`) and the GitLab CLI's `glab-cli/config.yml` (and the stealer's `.gitlab-cli/config.yml`), and Amazon Q's `amazon-q/data.sqlite3`, which holds its sign-in tokens. Two additions to `SECRET_PATH`, one to `AGENT_KEY_FILE`, 11 drill steps. From [JFrog Security Research on the hijacked pymilvus 3.0.6 release](https://research.jfrog.com/post/pymilvus-pypi-compromise/) (2026-12-22) and [Check Point Research on the Aokigahara stealer](https://research.checkpoint.com/2026/infostealer-riding-the-ai-train) (2026-10-23).
 - **Read before you apply.** Each of these reads asked a person before (tier 2) and is now refused; listing aws-vault's key folder is refused too. On burgee 1.3.0's drill corpus and held-out sets the pack moves no step (0 extra questions, 0 tier changes); these are regression checks, not detection claims.
