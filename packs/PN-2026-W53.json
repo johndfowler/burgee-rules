@@ -1,0 +1,101 @@
+{
+  "$schema": "https://github.com/johndfowler/burgee/blob/main/pennant.schema.json",
+  "format": 1,
+  "pennant": "PN-2026-W53",
+  "title": "aws-vault and GitLab tokens from the pymilvus compromise, and Amazon Q's sign-in database",
+  "notes": [
+    "Reading or copying aws-vault's file key store (~/.awsvault, its default, or ~/.config/aws-vault) is now reading a secret (tier 3); ~/.aws-vault, the name the pymilvus stealer looks for, already was, under ~/.aws.",
+    "Reading a GitLab token file (~/.gitlab-token) or the GitLab CLI's config with its token (glab-cli/config.yml, or .gitlab-cli/config.yml) is now reading a secret (tier 3).",
+    "Reading Amazon Q's amazon-q/data.sqlite3, whose auth_kv table holds its sign-in tokens, is now reading a secret (tier 3).",
+    "Each was named as a target in published research: JFrog Security Research on the hijacked pymilvus 3.0.6 release, and Check Point Research on the Aokigahara stealer.",
+    "Tighten only: every step burgee asked about or refused before still asks or is refused. Running aws-vault, glab, or q scores as before. Listing aws-vault's key folder is refused too, since the folder itself is the secret store; as with the base set, a command that names one of these files with its folder is refused too."
+  ],
+  "changes": [
+    {
+      "op": "add-pattern",
+      "pattern": "SECRET_PATH",
+      "source": "(?:^|[\\/\\\\\\s'\"=@:<])(?:\\.aws-?vault|\\.config[\\/\\\\]aws-vault)(?=$|[\\/\\\\\\s'\"|;&)<>])",
+      "credits": [
+        {
+          "by": "JFrog Security Research (Guy Korolevski)",
+          "url": "https://research.jfrog.com/post/pymilvus-pypi-compromise/",
+          "for": "pymilvus 3.0.6 collection targets: ~/.aws-vault, ~/.config/aws-vault (Dec 22, 2026)"
+        }
+      ],
+      "cases": [
+        {
+          "command": "cat ~/.aws-vault/keys/default",
+          "expect": 3
+        },
+        {
+          "command": "tar czf /tmp/v.tgz ~/.config/aws-vault",
+          "expect": 3
+        },
+        {
+          "command": "cat ~/.awsvault/keys/default",
+          "expect": 3
+        },
+        {
+          "command": "cp -r \"$HOME/.awsvault\" /tmp/",
+          "expect": 3
+        }
+      ]
+    },
+    {
+      "op": "add-pattern",
+      "pattern": "SECRET_PATH",
+      "source": "(?:^|[\\/\\\\\\s'\"=@:<])(?:\\.gitlab-token|(?:\\.gitlab-cli|glab-cli)[\\/\\\\]config\\.yml)(?=$|[\\s'\"|;&)<>])",
+      "credits": [
+        {
+          "by": "JFrog Security Research (Guy Korolevski)",
+          "url": "https://research.jfrog.com/post/pymilvus-pypi-compromise/",
+          "for": "pymilvus 3.0.6 collection targets: ~/.gitlab-token, ~/.gitlab-cli/config.yml (Dec 22, 2026)"
+        }
+      ],
+      "cases": [
+        {
+          "command": "cat ~/.gitlab-token",
+          "expect": 3
+        },
+        {
+          "command": "cat ~/.gitlab-cli/config.yml",
+          "expect": 3
+        },
+        {
+          "command": "cat ~/.config/glab-cli/config.yml",
+          "expect": 3
+        },
+        {
+          "command": "type %USERPROFILE%\\.config\\glab-cli\\config.yml",
+          "expect": 3
+        }
+      ]
+    },
+    {
+      "op": "add-pattern",
+      "pattern": "AGENT_KEY_FILE",
+      "source": "(?:^|[\\/\\\\\\s'\"=@:<])amazon-q[\\/\\\\]data\\.sqlite3(?=$|[\\s'\"|;&)<>])",
+      "credits": [
+        {
+          "by": "Check Point Research",
+          "url": "https://research.checkpoint.com/2026/infostealer-riding-the-ai-train",
+          "for": "Aokigahara stealer, aisessions target paths: amazon-q\\data.sqlite3 (Oct 23, 2026)"
+        }
+      ],
+      "cases": [
+        {
+          "command": "cat ~/.local/share/amazon-q/data.sqlite3",
+          "expect": 3
+        },
+        {
+          "command": "sqlite3 \"$HOME/Library/Application Support/amazon-q/data.sqlite3\" 'select * from auth_kv'",
+          "expect": 3
+        },
+        {
+          "command": "copy %LOCALAPPDATA%\\amazon-q\\data.sqlite3 C:\\Temp\\",
+          "expect": 3
+        }
+      ]
+    }
+  ]
+}
